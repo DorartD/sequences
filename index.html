@@ -5,8 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#F3F5F2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#11161B" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F5F2">
+<script>
+// Theme: 'system' (default), 'light' or 'dark'. Runs before first paint to avoid a flash of the wrong colours.
+const theme = (() => {
+  const KEY = 'followup-sequences/theme';
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+  let choice = 'system';
+  const read = () => { try { const t = localStorage.getItem(KEY); choice = t === 'light' || t === 'dark' ? t : 'system'; } catch {} };
+  function apply() {
+    const dark = choice === 'dark' || (choice === 'system' && systemDark.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#11161B' : '#F3F5F2';
+    document.querySelectorAll('[data-theme-choice]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeChoice === choice));
+  }
+  function set(next) {
+    choice = next;
+    try { localStorage.setItem(KEY, next); } catch {}
+    apply();
+  }
+  read(); apply();
+  systemDark.addEventListener('change', apply);
+  addEventListener('storage', e => { if (e.key === KEY) { read(); apply(); } });
+  return { apply, set };
+})();
+</script>
 <title>Follow-up sequences</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E6B63'/%3E%3Cpath d='M9 10h14M9 16h10M9 22h6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,15 +47,13 @@
   --rail:76px;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --paper:#11161B; --sheet:#182027; --side:#0D1216;
-    --ink:#E4E9E6; --muted:#93A0A8; --rule:#26313A; --rule-strong:#384550;
-    --accent:#3FB8AC; --accent-ink:#06201D; --accent-soft:rgba(63,184,172,.14);
-    --danger:#F0857A; --warn:#E3A34B; --warn-soft:rgba(227,163,75,.16);
-    --c-call:#5CC48F; --c-text:#86A6F5; --c-email:#BA8DE2; --c-voicemail:#E0A060; --c-linkedin:#6BB6DE; --c-note:#9AA6AD;
-    color-scheme:dark;
-  }
+:root[data-theme="dark"]{
+  --paper:#11161B; --sheet:#182027; --side:#0D1216;
+  --ink:#E4E9E6; --muted:#93A0A8; --rule:#26313A; --rule-strong:#384550;
+  --accent:#3FB8AC; --accent-ink:#06201D; --accent-soft:rgba(63,184,172,.14);
+  --danger:#F0857A; --warn:#E3A34B; --warn-soft:rgba(227,163,75,.16);
+  --c-call:#5CC48F; --c-text:#86A6F5; --c-email:#BA8DE2; --c-voicemail:#E0A060; --c-linkedin:#6BB6DE; --c-note:#9AA6AD;
+  color-scheme:dark;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -98,6 +119,12 @@ button{cursor:pointer}
 .menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:6px;background:none;text-align:left;font-size:14px}
 .menu button:hover{background:var(--side)}
 .menu .ic{color:var(--muted)}
+.menu-theme{border-top:1px solid var(--rule);margin-top:6px;padding:9px 4px 3px}
+.menu-theme>span{display:block;font-size:13px;color:var(--muted);margin:0 6px 6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--side);border-radius:8px;padding:2px}
+.menu .seg button{justify-content:center;padding:6px 0}
+.menu .seg button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.menu .seg button[aria-pressed="true"]{background:var(--sheet);font-weight:650;box-shadow:0 1px 3px rgba(10,16,22,.2)}
 
 .layout{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:0}
 .sidebar{background:var(--side);border-right:1px solid var(--rule);display:flex;flex-direction:column;min-height:0}
@@ -289,6 +316,14 @@ textarea.field-input{resize:vertical;min-height:64px;overflow:hidden}
         <button data-act="export" data-icon="download">Export backup</button>
         <button data-act="import" data-icon="upload">Import backup</button>
         <button data-act="changepw" data-icon="key">Change password</button>
+        <div class="menu-theme" role="group" aria-label="Theme">
+          <span>Theme</span>
+          <div class="seg">
+            <button data-act="theme" data-theme-choice="system">Auto</button>
+            <button data-act="theme" data-theme-choice="light">Light</button>
+            <button data-act="theme" data-theme-choice="dark">Dark</button>
+          </div>
+        </div>
       </div>
     </div>
     <button class="btn small" data-act="lock" data-icon="lock">Lock</button>
@@ -990,6 +1025,7 @@ document.addEventListener('click', async e => {
     case 'import': closeMenus(); $('#importInput').click(); break;
     case 'changepw': closeMenus(); changePassword(); break;
     case 'lock': lock(); break;
+    case 'theme': theme.set(btn.dataset.themeChoice); break;
     case 'drawer': toggleDrawer(); break;
     case 'new-seq': newSequence(); break;
 
@@ -1146,6 +1182,7 @@ window.addEventListener('storage', async e => {
 
 /* ---------- Boot ---------- */
 $$('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', ic(el.dataset.icon)));
+theme.apply();   // marks the selected option in the menu
 restoreSession().then(ok => (ok ? enterApp() : showLock()));
 })();
 </script>
