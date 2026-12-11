@@ -315,7 +315,9 @@ textarea.field-input{resize:vertical;min-height:64px;overflow:hidden}
 /* ---------- Config ---------- */
 const STORE_KEY = 'followup-sequences/vault/v1';
 const ITER = 600000;                 // PBKDF2 iterations
-const IDLE_MS = 30 * 60 * 1000;      // auto-lock after 30 min idle
+const IDLE_MS = 8 * 60 * 60 * 1000;  // auto-lock after 8 hours idle
+const ACTIVE_KEY = 'followup-sequences/last-active';
+const LOGIN_ID = 'sequences';        // username the password manager files the password under
 
 /* ---------- Helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -396,7 +398,6 @@ let varValues = {};
 let dirty = false;
 let saveTimer = null;
 let saveChain = Promise.resolve();
-let lastActive = Date.now();
 
 const lockEl = $('#lock'), appEl = $('#app'), mainEl = $('#main'), seqListEl = $('#seqList');
 const sidebarEl = $('#sidebar'), scrimEl = $('#scrim'), statusEl = $('#saveStatus');
@@ -509,6 +510,49 @@ function saveNow() {
   return saveChain;
 }
 
+/* ---------- Staying signed in ---------- */
+// The non-extractable AES key is kept in IndexedDB so reloading or reopening the page doesn't log you out.
+// The last-activity time is in localStorage so every open tab shares one idle timer.
+function sessionStore(mode, run) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('followup-sequences', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('session');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const conn = open.result;
+      const tx = conn.transaction('session', mode);
+      const req = run(tx.objectStore('session'));
+      tx.oncomplete = () => { conn.close(); resolve(req.result); };
+      tx.onabort = () => { conn.close(); reject(tx.error); };
+    };
+  });
+}
+const lastActive = () => Number(localStorage.getItem(ACTIVE_KEY)) || 0;
+const expired = () => Date.now() - lastActive() > IDLE_MS;
+const markActive = () => localStorage.setItem(ACTIVE_KEY, String(Date.now()));
+const rememberSession = () => sessionStore('readwrite', st => st.put(session, 'current')).catch(console.error);
+function forgetSession() {
+  localStorage.removeItem(ACTIVE_KEY);
+  return sessionStore('readwrite', st => st.delete('current')).catch(console.error);
+}
+async function restoreSession() {
+  const vault = readVault();
+  if (!vault || !window.crypto?.subtle) return false;
+  if (expired()) { await forgetSession(); return false; }
+  try {
+    const saved = await sessionStore('readonly', st => st.get('current'));
+    if (!saved || b64(saved.salt) !== vault.salt) return false;
+    db = normalizeDB(await unseal(saved.key, vault));
+    session = saved;
+    return true;
+  } catch (err) { console.error(err); return false; }
+}
+// Asks Chrome (Google Password Manager) to save or update the password. Other browsers rely on the form's autocomplete hints.
+function offerToSavePassword(password) {
+  if (!window.PasswordCredential) return;
+  navigator.credentials.store(new PasswordCredential({ id: LOGIN_ID, name: 'Follow-up sequences', password })).catch(console.warn);
+}
+
 /* ---------- Lock / unlock ---------- */
 function showLock() {
   appEl.hidden = true; lockEl.hidden = false; setStatus('');
@@ -522,7 +566,7 @@ function showLock() {
     <h1>Follow-up sequences</h1>
     <p>${setup ? 'Choose a password. Your sequences are encrypted with it and saved in this browser only.' : 'Enter your password to unlock your sequences.'}</p>
     <form id="lockForm" autocomplete="on">
-      <input type="text" name="username" autocomplete="username" value="sequences" style="display:none" tabindex="-1" aria-hidden="true">
+      <input type="text" name="username" autocomplete="username" value="${LOGIN_ID}" readonly style="display:none" tabindex="-1" aria-hidden="true">
       <input class="input" type="password" id="pw1" name="password" placeholder="${setup ? 'New password' : 'Password'}" autocomplete="${setup ? 'new-password' : 'current-password'}" aria-label="Password">
       ${setup ? `<input class="input" type="password" id="pw2" placeholder="Confirm password" autocomplete="new-password" aria-label="Confirm password">
       <label class="check"><input type="checkbox" id="withSample" checked> Start with an example sequence</label>` : ''}
@@ -548,6 +592,7 @@ function showLock() {
     try {
       if (setup) await createVault(pw, $('#withSample').checked);
       else await unlock(pw);
+      offerToSavePassword(pw);
     } catch (ex) {
       btn.disabled = false; btn.textContent = setup ? 'Create and unlock' : 'Unlock';
       fail(ex.message || 'Something went wrong.');
@@ -578,16 +623,17 @@ async function createVault(pw, withSample) {
 }
 function enterApp() {
   lockEl.hidden = true; lockEl.innerHTML = ''; appEl.hidden = false;
-  editMode = false; lastActive = Date.now();
+  editMode = false; markActive(); rememberSession();
   if (!activeSeq()) db.activeId = db.sequences[0]?.id || null;
   renderAll();
   setStatus('saved');
 }
-async function lock() {
+async function lock({ forget = true } = {}) {
   closeMenus(); closeDrawer();
   if (dirty || saveTimer) await saveNow(); else await saveChain;
   session = null; db = null; varValues = {}; editMode = false; dirty = false;
   mainEl.innerHTML = ''; seqListEl.innerHTML = ''; $('#modalRoot').innerHTML = '';
+  if (forget) await forgetSession();
   showLock();
 }
 async function resetFlow() {
@@ -602,7 +648,7 @@ async function resetFlow() {
       } },
     ],
   });
-  if (ok) { localStorage.removeItem(STORE_KEY); showLock(); toast('All data deleted from this browser'); }
+  if (ok) { localStorage.removeItem(STORE_KEY); await forgetSession(); showLock(); toast('All data deleted from this browser'); }
 }
 
 /* ---------- Variables ({{first_name}}) ---------- */
@@ -921,6 +967,8 @@ function changePassword() {
         const salt = crypto.getRandomValues(new Uint8Array(16));
         session = { key: await deriveKey(n1, salt, ITER), salt, iter: ITER };
         await saveNow();
+        await rememberSession();
+        offerToSavePassword(n1);
         toast('Password changed');
         return true;
       } },
@@ -1069,17 +1117,26 @@ let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); re
 window.addEventListener('beforeunload', e => { if (dirty || saveTimer) { saveNow(); e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && (dirty || saveTimer)) saveNow(); });
 
-// Auto-lock when idle
-['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true }));
-setInterval(() => { if (session && Date.now() - lastActive > IDLE_MS) lock(); }, 20000);
+// Auto-lock when idle. Expiry is checked before activity is recorded, so the first click
+// after the computer wakes from sleep can't revive an expired session.
+function checkIdle() { if (session && expired()) lock(); }
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, () => {
+  if (!session) return;
+  if (expired()) lock();
+  else if (Date.now() - lastActive() > 5000) markActive();
+}, { passive: true, capture: true }));
+setInterval(checkIdle, 20000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkIdle(); });
 
 // Keep two open tabs in step
 window.addEventListener('storage', async e => {
-  if (e.key !== STORE_KEY || !session) return;
+  if (!session) return;
+  if (e.key === ACTIVE_KEY && !e.newValue) return lock({ forget: false });   // locked in another tab
+  if (e.key !== STORE_KEY) return;
   if (!e.newValue) { dirty = false; clearTimeout(saveTimer); saveTimer = null; return lock(); }
   try {
     const v = JSON.parse(e.newValue);
-    if (v.salt !== b64(session.salt)) { dirty = false; clearTimeout(saveTimer); saveTimer = null; return lock(); }
+    if (v.salt !== b64(session.salt)) { dirty = false; clearTimeout(saveTimer); saveTimer = null; return lock({ forget: false }); }
     const keep = db.activeId;
     db = normalizeDB(await unseal(session.key, v));
     if (db.sequences.some(s => s.id === keep)) db.activeId = keep;
@@ -1089,7 +1146,7 @@ window.addEventListener('storage', async e => {
 
 /* ---------- Boot ---------- */
 $$('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', ic(el.dataset.icon)));
-showLock();
+restoreSession().then(ok => (ok ? enterApp() : showLock()));
 })();
 </script>
 </body>
