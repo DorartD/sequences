@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F3F5F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11161B" media="(prefers-color-scheme: dark)">
+<title>Follow-up sequences</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E6B63'/%3E%3Cpath d='M9 10h14M9 16h10M9 22h6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F5F2; --sheet:#FFFFFF; --side:#E9EDE8;
+  --ink:#17212B; --muted:#5D6A72; --rule:#D6DDD5; --rule-strong:#BCC6BB;
+  --accent:#0E6B63; --accent-ink:#FFFFFF; --accent-soft:rgba(14,107,99,.11);
+  --danger:#B42318; --warn:#A15C07; --warn-soft:rgba(161,92,7,.14);
+  --c-call:#1E7B4F; --c-text:#2E5BC4; --c-email:#7B45A6; --c-voicemail:#A6611A; --c-linkedin:#1B6C93; --c-note:#66737A;
+  --font:'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --radius:10px;
+  --rail:76px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#11161B; --sheet:#182027; --side:#0D1216;
+    --ink:#E4E9E6; --muted:#93A0A8; --rule:#26313A; --rule-strong:#384550;
+    --accent:#3FB8AC; --accent-ink:#06201D; --accent-soft:rgba(63,184,172,.14);
+    --danger:#F0857A; --warn:#E3A34B; --warn-soft:rgba(227,163,75,.16);
+    --c-call:#5CC48F; --c-text:#86A6F5; --c-email:#BA8DE2; --c-voicemail:#E0A060; --c-linkedin:#6BB6DE; --c-note:#9AA6AD;
+    color-scheme:dark;
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);font-size:15px;line-height:1.5;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.ic{width:16px;height:16px;flex:none;display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--rule-strong);background:var(--sheet);font-weight:550;font-size:14px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover:not(:disabled){border-color:var(--accent);filter:brightness(1.08)}
+.btn.quiet{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.quiet:hover:not(:disabled){background:var(--side);border-color:transparent;color:var(--ink)}
+.btn.danger{color:var(--danger)}
+.btn.danger-solid{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.danger-solid:hover:not(:disabled){border-color:var(--danger);filter:brightness(1.08)}
+.btn.small{height:28px;padding:0 10px;font-size:13px}
+.btn.block{width:100%;justify-content:center;height:44px;font-size:15px}
+.btn:disabled{opacity:.6;cursor:default}
+.icon-btn{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:7px;border:0;background:transparent;color:var(--muted)}
+.icon-btn:hover:not(:disabled){background:var(--side);color:var(--ink)}
+.icon-btn.danger:hover:not(:disabled){color:var(--danger)}
+.icon-btn:disabled{opacity:.3;cursor:default}
+.link{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* Inputs */
+.input{width:100%;height:44px;padding:0 13px;border:1px solid var(--rule-strong);border-radius:8px;background:var(--sheet)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+/* Lock screen */
+.lock{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}
+.lock-card{width:100%;max-width:380px}
+.lock-mark{width:46px;height:46px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;margin-bottom:24px}
+.lock-mark .ic{width:22px;height:22px}
+.lock-card h1{font-stretch:70%;font-weight:760;font-size:44px;line-height:.98;letter-spacing:-.01em;margin:0 0 12px}
+.lock-card p{color:var(--muted);margin:0 0 22px}
+.lock-card form{display:grid;gap:10px}
+.check{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted);margin:4px 0 6px}
+.check input{width:16px;height:16px;accent-color:var(--accent)}
+.error{color:var(--danger);font-size:14px;min-height:21px}
+.error.info{color:var(--muted)}
+.lock-foot{margin-top:14px;font-size:14px;color:var(--muted)}
+.shake{animation:shake .32s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* App frame */
+.app{display:grid;grid-template-rows:56px minmax(0,1fr);height:100vh;height:100dvh}
+.topbar{display:flex;align-items:center;gap:8px;padding:0 14px 0 18px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.brand{display:flex;align-items:center;gap:10px;font-stretch:70%;font-weight:760;font-size:22px;letter-spacing:-.01em}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.brand-mark .ic{width:15px;height:15px}
+.spacer{flex:1}
+.save-status{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);margin-right:6px}
+.save-status .ic{width:14px;height:14px}
+.save-status.bad{color:var(--danger)}
+.dropdown{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:230px;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:6px;box-shadow:0 14px 34px rgba(10,16,22,.16);z-index:40}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:6px;background:none;text-align:left;font-size:14px}
+.menu button:hover{background:var(--side)}
+.menu .ic{color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:0}
+.sidebar{background:var(--side);border-right:1px solid var(--rule);display:flex;flex-direction:column;min-height:0}
+.side-head{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 10px 20px}
+.side-head h2{margin:0;font-size:14px;font-weight:650;color:var(--muted)}
+.seq-list{flex:1;overflow:auto;padding:0 10px 10px}
+.seq-item{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;margin-bottom:2px}
+.seq-item:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.seq-item.active{background:var(--sheet);box-shadow:inset 3px 0 0 var(--accent),0 1px 0 var(--rule)}
+.seq-name{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seq-meta{display:block;font-size:13px;color:var(--muted)}
+.side-empty{padding:8px 12px;color:var(--muted);font-size:14px;margin:0}
+.side-foot{display:flex;gap:9px;padding:14px 18px 16px 20px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--muted);line-height:1.45}
+.side-foot .ic{width:15px;height:15px;margin-top:1px}
+
+/* Main */
+.main{overflow:auto;padding:28px 32px 140px}
+.main-inner{max-width:840px;margin:0 auto}
+.seq-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}
+.seq-title{flex:1;min-width:0}
+.seq-title h1{margin:0;font-stretch:70%;font-weight:760;font-size:38px;line-height:1.02;letter-spacing:-.01em;overflow-wrap:anywhere}
+.seq-title .desc{margin:8px 0 0;color:var(--muted);white-space:pre-wrap;max-width:65ch}
+.seq-tools{display:flex;align-items:center;gap:4px;flex:none;padding-top:3px}
+.title-input,.desc-input{display:block;width:calc(100% + 11px);margin-left:-11px;border:1px solid transparent;border-radius:8px;background:transparent}
+.title-input{font-stretch:70%;font-weight:760;font-size:34px;line-height:1.15;padding:2px 10px;letter-spacing:-.01em}
+.desc-input{margin-top:4px;padding:6px 10px;color:var(--muted);resize:none;overflow:hidden;line-height:1.5}
+.title-input:hover,.desc-input:hover{border-color:var(--rule-strong)}
+.title-input:focus,.desc-input:focus{outline:none;border-color:var(--accent);background:var(--sheet);color:var(--ink)}
+.edit-tip{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--muted);border:1px dashed var(--rule-strong);border-radius:8px;padding:10px 12px;margin:0 0 26px}
+.edit-tip .ic{margin-top:2px}
+.edit-tip code{font-family:inherit;font-weight:650;color:var(--warn);background:var(--warn-soft);padding:1px 4px;border-radius:4px}
+
+/* Fill-in bar */
+.vars::before{content:"";position:absolute;left:-2px;right:-2px;bottom:calc(100% + 1px);height:20px;background:var(--paper)}
+.vars{position:sticky;top:-18px;z-index:5;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:10px 12px 10px 16px;margin:0 0 28px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:0 10px 22px -16px rgba(10,16,22,.45)}
+.vars-title{display:flex;align-items:center;gap:7px;font-weight:650;font-size:14px}
+.vars-fields{display:flex;flex-wrap:wrap;gap:8px 14px;flex:1}
+.var-field{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted)}
+.var-field input{width:150px;height:32px;padding:0 10px;border:1px solid var(--rule-strong);border-radius:7px;background:var(--paper);color:var(--ink)}
+.var-field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+/* Cadence rail */
+.step,.rest,.add-step-row{display:grid;grid-template-columns:var(--rail) minmax(0,1fr)}
+.rail{position:relative;border-right:2px solid var(--rule-strong);padding-right:16px;text-align:right}
+.step .rail::after{content:"";position:absolute;right:-7px;top:13px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--paper)}
+.step .rail.warn::after{background:var(--warn)}
+.day-word{display:block;font-size:12.5px;color:var(--muted);line-height:1;margin-top:3px}
+.day-num{display:block;font-stretch:66%;font-weight:760;font-size:42px;line-height:1;margin-top:3px;font-variant-numeric:tabular-nums}
+.rail.warn .day-num,.rail.warn .day-input{color:var(--warn)}
+.day-same{display:block;font-size:12px;color:var(--muted);margin-top:5px;line-height:1.2}
+.day-input{width:58px;height:44px;margin-top:3px;text-align:right;font-stretch:66%;font-weight:760;font-size:34px;line-height:1;padding:0 4px;border:1px solid var(--rule-strong);border-radius:7px;background:var(--sheet);-moz-appearance:textfield}
+.day-input::-webkit-outer-spin-button,.day-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.day-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.rail.warn .day-input{border-color:var(--warn)}
+.step-content{padding:0 0 30px 26px;min-width:0}
+.rest .rail{border-right-style:dashed;padding-bottom:30px;color:var(--muted);font-stretch:66%;font-weight:650;font-size:20px;line-height:1.1}
+.rest-note{padding:0 0 30px 26px;font-size:13.5px;color:var(--muted);line-height:1.6}
+.add-step-row .rail{border-right-color:transparent}
+.add-step-cell{padding-left:26px}
+
+.step-head{display:flex;align-items:center;gap:6px 12px;min-height:38px;margin:0 0 12px;flex-wrap:wrap}
+.step-title{margin:0;font-stretch:70%;font-weight:720;font-size:24px;line-height:1.1}
+.step-label{color:var(--muted);font-size:16px}
+.step-warn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--warn)}
+.step-label-input{flex:1;min-width:150px;height:34px;padding:0 10px;border:1px solid var(--rule-strong);border-radius:7px;background:var(--sheet)}
+.step-label-input:focus,.label-input:focus,.field-input:focus{outline:none;border-color:var(--accent);background:var(--sheet);box-shadow:0 0 0 3px var(--accent-soft)}
+.row-tools{display:flex;gap:2px;margin-left:auto}
+
+/* Touches */
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius)}
+.touch{--c:var(--c-note);padding:14px 16px}
+.touch+.touch{border-top:1px solid var(--rule)}
+.touch-head{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;min-height:30px}
+.num{font-variant-numeric:tabular-nums;font-weight:650;font-size:14px;color:var(--muted);min-width:30px}
+.channel{display:inline-flex;align-items:center;gap:7px;font-weight:650;color:var(--c)}
+.touch-label{color:var(--muted);font-size:14px}
+.touch-body{margin-left:40px}
+.field{margin-top:10px}
+.field-label{font-size:13px;color:var(--muted);margin-bottom:4px}
+.field-row{display:flex;gap:10px;align-items:flex-start}
+.content{flex:1;min-width:0;background:var(--paper);border-radius:7px;padding:9px 13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.content.subject{font-weight:600}
+.content.blank{color:var(--muted);font-style:italic}
+.copy{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;min-width:92px;padding:0 13px;border-radius:7px;border:1px solid var(--rule-strong);background:var(--sheet);font-weight:600;font-size:14px;transition:background-color .15s,border-color .15s,color .15s}
+.copy:hover{border-color:var(--accent);color:var(--accent)}
+.copy.copied,.copy.copied:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.meta-line{font-size:12.5px;color:var(--muted);margin-top:5px}
+.var{border-radius:4px;padding:0 3px;margin:0 -1px}
+.var.empty{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.var.filled{background:var(--accent-soft);box-shadow:inset 0 -1.5px 0 var(--accent)}
+.step-empty{padding:14px 16px;color:var(--muted);font-size:14px}
+.no-steps{border:1px dashed var(--rule-strong);border-radius:var(--radius);padding:24px;color:var(--muted)}
+.no-steps p{margin:0 0 14px}
+
+/* Editing */
+.touch.editing .touch-body{display:grid;gap:8px;margin-top:10px}
+.type-pick{position:relative;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px 0 9px;border:1px solid var(--rule-strong);border-radius:7px;background:var(--sheet);color:var(--c)}
+.type-pick select{appearance:none;-webkit-appearance:none;border:0;background:transparent;font-weight:650;color:var(--c);padding:0 18px 0 0;height:30px;cursor:pointer}
+.type-pick select:focus{outline:none}
+.type-pick:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.type-pick .ic:last-child{position:absolute;right:7px;width:13px;height:13px;pointer-events:none;color:var(--muted)}
+.label-input{flex:1;min-width:120px;height:32px;padding:0 10px;border:1px solid transparent;border-radius:7px;background:transparent;font-size:14px;color:var(--muted)}
+.label-input:hover{border-color:var(--rule)}
+.field-input{width:100%;padding:9px 12px;border:1px solid var(--rule-strong);border-radius:7px;background:var(--paper);line-height:1.5}
+input.field-input{height:40px;font-weight:600}
+textarea.field-input{resize:vertical;min-height:64px;overflow:hidden}
+.adder{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 16px;border-top:1px dashed var(--rule-strong)}
+.adder-label{font-size:13.5px;color:var(--muted);margin-right:4px}
+.chip{--c:var(--c-note);display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:transparent;color:var(--c);font-weight:600;font-size:13.5px}
+.chip:hover{background:color-mix(in srgb,var(--c) 10%,transparent)}
+.chip .ic{width:14px;height:14px}
+
+/* Channel colours (after .touch/.chip so they win) */
+[data-type="call"]{--c:var(--c-call)}
+[data-type="text"]{--c:var(--c-text)}
+[data-type="email"]{--c:var(--c-email)}
+[data-type="voicemail"]{--c:var(--c-voicemail)}
+[data-type="linkedin"]{--c:var(--c-linkedin)}
+[data-type="note"]{--c:var(--c-note)}
+
+/* Empty state */
+.empty{max-width:460px;margin:12vh auto 0}
+.empty h2{font-stretch:70%;font-weight:760;font-size:36px;line-height:1.02;margin:0 0 12px}
+.empty p{color:var(--muted);margin:0 0 22px}
+
+/* Modal + toast */
+.modal-backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(10,14,18,.5)}
+.modal{width:100%;max-width:440px;background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.modal h2{margin:0 0 8px;font-stretch:70%;font-weight:760;font-size:28px;line-height:1.08}
+.modal-body p{margin:0 0 12px;color:var(--muted)}
+.modal-body .input{margin-bottom:10px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;max-width:calc(100% - 32px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:9px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+
+/* Mobile */
+.only-mobile{display:none!important}
+.scrim{display:none}
+@media (max-width:820px){
+  :root{--rail:52px}
+  .only-mobile{display:inline-grid!important}
+  .topbar{padding:0 10px}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;z-index:30;top:56px;bottom:0;left:0;width:min(300px,86vw);transform:translateX(-102%);transition:transform .2s ease}
+  .sidebar.open{transform:none;box-shadow:12px 0 30px rgba(0,0,0,.18)}
+  .scrim{display:block;position:fixed;inset:56px 0 0;z-index:25;background:rgba(10,14,18,.35)}
+  .main{padding:18px 14px 140px}
+  .seq-title h1{font-size:30px}
+  .title-input{font-size:28px}
+  .rail{padding-right:11px}
+  .day-num{font-size:32px}
+  .day-input{width:44px;height:38px;font-size:26px;padding:0 3px}
+  .step-content,.rest-note,.add-step-cell{padding-left:14px}
+  .touch{padding:12px}
+  .touch-body{margin-left:0}
+  .save-status span{display:none}
+  .copy{min-width:0;padding:0 11px}
+  .copy span{display:none}
+  .seq-header{flex-direction:column;gap:12px;margin-bottom:18px}
+  .seq-title{width:100%}
+  .seq-tools{padding-top:0}
+  .step-label-input{order:3;flex-basis:100%}
+  .touch.editing .label-input{order:3;flex-basis:100%;border-color:var(--rule)}
+  .touch-head{gap:8px}
+  .num{min-width:0}
+  .row-tools .icon-btn{width:28px}
+  .vars{position:static;padding:12px;gap:10px;margin-bottom:22px}
+  .vars::before{display:none}
+  .vars-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;flex-basis:100%;order:3}
+  .var-field{flex-direction:column;align-items:stretch;gap:3px;font-size:13px}
+  .var-field input{width:100%}
+  .vars .btn{margin-left:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="lock" class="lock"></div>
+
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <button class="icon-btn only-mobile" data-act="drawer" data-icon="menu" aria-label="Show sequences"></button>
+    <div class="brand"><span class="brand-mark" data-icon="lines"></span><span>Sequences</span></div>
+    <div class="spacer"></div>
+    <span id="saveStatus" class="save-status"></span>
+    <div class="dropdown">
+      <button class="icon-btn" data-act="toggle-menu" data-icon="more" aria-label="More options" aria-haspopup="true"></button>
+      <div class="menu" id="moreMenu" hidden>
+        <button data-act="export" data-icon="download">Export backup</button>
+        <button data-act="import" data-icon="upload">Import backup</button>
+        <button data-act="changepw" data-icon="key">Change password</button>
+      </div>
+    </div>
+    <button class="btn small" data-act="lock" data-icon="lock">Lock</button>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Sequences">
+      <div class="side-head"><h2>Your sequences</h2><button class="btn small primary" data-act="new-seq" data-icon="plus">New</button></div>
+      <nav class="seq-list" id="seqList"></nav>
+      <div class="side-foot" data-icon="shield"><span>Encrypted with your password and saved in this browser only. Use the menu at the top right to export a backup or move to another device.</span></div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="importInput" accept="application/json,.json" hidden>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- Config ---------- */
+const STORE_KEY = 'followup-sequences/vault/v1';
+const ITER = 600000;                 // PBKDF2 iterations
+const IDLE_MS = 30 * 60 * 1000;      // auto-lock after 30 min idle
+
+/* ---------- Helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const plural = (n, w, p = w + 's') => `${n} ${n === 1 ? w : p}`;
+
+const ICONS = {
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  up: '<polyline points="18 15 12 9 6 15"/>',
+  down: '<polyline points="6 9 12 15 18 9"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/>',
+  voicemail: '<circle cx="5.5" cy="11.5" r="4.5"/><circle cx="18.5" cy="11.5" r="4.5"/><line x1="5.5" y1="16" x2="18.5" y2="16"/>',
+  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  menu: '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>',
+  lines: '<line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="15" y2="12"/><line x1="5" y1="17" x2="11" y2="17"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M16 7l3 3M18.5 4.5l2 2"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
+const TYPES = {
+  call:      { label: 'Call',      icon: 'phone',     ph: 'Talk track or notes (optional)' },
+  text:      { label: 'Text',      icon: 'message',   ph: 'Text message' },
+  email:     { label: 'Email',     icon: 'mail',      ph: 'Email body' },
+  voicemail: { label: 'Voicemail', icon: 'voicemail', ph: 'Voicemail script' },
+  linkedin:  { label: 'LinkedIn',  icon: 'briefcase', ph: 'LinkedIn message' },
+  note:      { label: 'Note',      icon: 'note',      ph: 'Reminder or internal note' },
+};
+
+/* ---------- Crypto (PBKDF2 → AES-GCM) ---------- */
+const te = new TextEncoder(), td = new TextDecoder();
+function b64(bytes) {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function unb64(str) { const s = atob(str); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+async function deriveKey(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(sess, plaintext) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, sess.key, te.encode(plaintext));
+  return { v: 1, kdf: 'PBKDF2-SHA256', iter: sess.iter, salt: b64(sess.salt), iv: b64(iv), ct: b64(ct) };
+}
+async function unseal(key, blob) {
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(blob.iv) }, key, unb64(blob.ct));
+  return JSON.parse(td.decode(pt));
+}
+function readVault() {
+  try { const v = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); return v && v.ct && v.salt && v.iv ? v : null; }
+  catch { return null; }
+}
+
+/* ---------- State ---------- */
+let session = null;        // { key, salt, iter }
+let db = null;             // { version, activeId, sequences }
+let editMode = false;
+let varValues = {};
+let dirty = false;
+let saveTimer = null;
+let saveChain = Promise.resolve();
+let lastActive = Date.now();
+
+const lockEl = $('#lock'), appEl = $('#app'), mainEl = $('#main'), seqListEl = $('#seqList');
+const sidebarEl = $('#sidebar'), scrimEl = $('#scrim'), statusEl = $('#saveStatus');
+
+/* ---------- Data model ---------- */
+const newAction = (type, extra = {}) => ({ id: uid(), type, label: '', subject: '', body: '', ...extra });
+
+function normalizeSeq(s) {
+  const str = v => (typeof v === 'string' ? v : v == null ? '' : String(v));
+  const okId = v => (typeof v === 'string' && v ? v : uid());
+  return {
+    id: okId(s?.id),
+    name: str(s?.name) || 'Untitled sequence',
+    description: str(s?.description),
+    steps: (Array.isArray(s?.steps) ? s.steps : []).map(st => ({
+      id: okId(st?.id),
+      day: Math.min(999, Math.max(1, parseInt(st?.day, 10) || 1)),
+      label: str(st?.label),
+      actions: (Array.isArray(st?.actions) ? st.actions : []).map(a => ({
+        id: okId(a?.id),
+        type: TYPES[a?.type] ? a.type : 'note',
+        label: str(a?.label),
+        subject: str(a?.subject),
+        body: str(a?.body),
+      })),
+    })),
+  };
+}
+function normalizeDB(d) {
+  return { version: 1, activeId: d?.activeId ?? null, sequences: (Array.isArray(d?.sequences) ? d.sequences : []).map(normalizeSeq) };
+}
+function cloneSeq(s) {
+  const c = normalizeSeq(JSON.parse(JSON.stringify(s)));
+  c.id = uid();
+  c.steps.forEach(st => { st.id = uid(); st.actions.forEach(a => { a.id = uid(); }); });
+  return c;
+}
+function sampleSequence() {
+  const st = (day, label, actions) => ({ id: uid(), day, label, actions });
+  return {
+    id: uid(),
+    name: 'New lead, 7-day follow-up',
+    description: 'Example sequence. Edit it, duplicate it as a starting point, or delete it.',
+    steps: [
+      st(1, 'First touch', [
+        newAction('call', { label: 'Intro call', body: 'Introduce yourself, confirm you have the right person, ask what prompted them to reach out, and book a next step.' }),
+        newAction('text', { body: "Hi {{first_name}}, it's {{my_name}}. Just tried giving you a call. Is now a bad time? Happy to text instead." }),
+        newAction('email', { subject: 'Quick question, {{first_name}}', body: "Hi {{first_name}},\n\nI just tried calling and wanted to introduce myself. I'm {{my_name}}.\n\nDo you have 10 minutes this week for a quick call? Reply with a time that works and I'll make it happen.\n\nBest,\n{{my_name}}" }),
+      ]),
+      st(2, '', [
+        newAction('call', { body: 'Try a different time of day than yesterday.' }),
+        newAction('voicemail', { body: "Hi {{first_name}}, {{my_name}} here again, following up on my message from yesterday. Give me a call back when you get a second. Talk soon." }),
+        newAction('text', { body: 'Hey {{first_name}}, just left you a quick voicemail. When would be a good time to chat?' }),
+      ]),
+      st(4, '', [
+        newAction('call'),
+        newAction('email', { subject: 'Re: Quick question, {{first_name}}', body: "Hi {{first_name}},\n\nBumping this to the top of your inbox in case it got buried.\n\nWould a quick call later this week work?\n\nThanks,\n{{my_name}}" }),
+      ]),
+      st(7, 'Break-up', [
+        newAction('text', { body: "Hi {{first_name}}, I don't want to keep bugging you. Should I close out your file for now? Just reply \"later\" and I'll check back in a few months." }),
+        newAction('email', { subject: 'Should I close your file?', body: "Hi {{first_name}},\n\nI've reached out a few times without hearing back, so I'll assume the timing isn't right and stop following up for now.\n\nIf anything changes, just reply to this email and we'll pick it back up.\n\nAll the best,\n{{my_name}}" }),
+      ]),
+    ],
+  };
+}
+
+const activeSeq = () => db?.sequences.find(s => s.id === db.activeId) || null;
+function findStep(sid) {
+  const s = activeSeq(); if (!s) return null;
+  const i = s.steps.findIndex(st => st.id === sid);
+  return i > -1 ? { s, st: s.steps[i], i } : null;
+}
+function findAction(aid) {
+  const s = activeSeq(); if (!s) return null;
+  for (let i = 0; i < s.steps.length; i++) {
+    const j = s.steps[i].actions.findIndex(a => a.id === aid);
+    if (j > -1) return { s, step: s.steps[i], i, j, a: s.steps[i].actions[j] };
+  }
+  return null;
+}
+
+/* ---------- Saving ---------- */
+function setStatus(state) {
+  if (state === 'saved') { statusEl.className = 'save-status'; statusEl.innerHTML = `${ic('check')}<span>Saved</span>`; statusEl.title = 'Encrypted and saved in this browser'; }
+  else if (state === 'saving') { statusEl.className = 'save-status'; statusEl.innerHTML = '<span>Saving…</span>'; statusEl.title = ''; }
+  else if (state === 'error') { statusEl.className = 'save-status bad'; statusEl.innerHTML = `${ic('alert')}<span>Not saved</span>`; statusEl.title = 'Could not write to browser storage'; }
+  else { statusEl.innerHTML = ''; }
+}
+function markDirty() {
+  dirty = true;
+  setStatus('saving');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 400);
+}
+function saveNow() {
+  clearTimeout(saveTimer); saveTimer = null;
+  if (!session || !db) return saveChain;
+  const sess = session, plaintext = JSON.stringify(db);
+  dirty = false;
+  saveChain = saveChain.then(async () => {
+    const blob = await seal(sess, plaintext);
+    localStorage.setItem(STORE_KEY, JSON.stringify(blob));
+    if (session === sess && !saveTimer) setStatus('saved');
+  }).catch(err => {
+    console.error(err);
+    dirty = true;
+    setStatus('error');
+    toast('Could not save. Browser storage may be full or blocked.');
+  });
+  return saveChain;
+}
+
+/* ---------- Lock / unlock ---------- */
+function showLock() {
+  appEl.hidden = true; lockEl.hidden = false; setStatus('');
+  if (!window.crypto?.subtle) {
+    lockEl.innerHTML = `<div class="lock-card"><div class="lock-mark">${ic('alert')}</div><h1>Open this over HTTPS</h1><p>Encryption needs a secure page. Open it from your GitHub Pages address (https://…) or from localhost.</p></div>`;
+    return;
+  }
+  const setup = !readVault();
+  lockEl.innerHTML = `<div class="lock-card">
+    <div class="lock-mark">${ic('lock')}</div>
+    <h1>Follow-up sequences</h1>
+    <p>${setup ? 'Choose a password. Your sequences are encrypted with it and saved in this browser only.' : 'Enter your password to unlock your sequences.'}</p>
+    <form id="lockForm" autocomplete="on">
+      <input type="text" name="username" autocomplete="username" value="sequences" style="display:none" tabindex="-1" aria-hidden="true">
+      <input class="input" type="password" id="pw1" name="password" placeholder="${setup ? 'New password' : 'Password'}" autocomplete="${setup ? 'new-password' : 'current-password'}" aria-label="Password">
+      ${setup ? `<input class="input" type="password" id="pw2" placeholder="Confirm password" autocomplete="new-password" aria-label="Confirm password">
+      <label class="check"><input type="checkbox" id="withSample" checked> Start with an example sequence</label>` : ''}
+      <button class="btn primary block" type="submit" id="lockSubmit">${setup ? 'Create and unlock' : 'Unlock'}</button>
+      <div class="error" id="lockErr" role="alert"></div>
+    </form>
+    <div class="lock-foot">${setup ? "There's no password recovery, so keep it somewhere safe." : `Forgot it? <button class="link" type="button" id="forgotBtn">Reset this browser</button>`}</div>
+  </div>`;
+  const card = $('.lock-card', lockEl), err = $('#lockErr'), btn = $('#lockSubmit'), pw1 = $('#pw1');
+  const fail = msg => { err.textContent = msg; card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); };
+  pw1.focus();
+  $('#lockForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (btn.disabled) return;
+    err.textContent = '';
+    const pw = pw1.value;
+    if (!pw) return fail('Enter your password.');
+    if (setup) {
+      if (pw.length < 6) return fail('Use at least 6 characters.');
+      if (pw !== $('#pw2').value) return fail("The passwords don't match.");
+    }
+    btn.disabled = true; btn.textContent = setup ? 'Encrypting…' : 'Unlocking…';
+    try {
+      if (setup) await createVault(pw, $('#withSample').checked);
+      else await unlock(pw);
+    } catch (ex) {
+      btn.disabled = false; btn.textContent = setup ? 'Create and unlock' : 'Unlock';
+      fail(ex.message || 'Something went wrong.');
+      pw1.select();
+    }
+  });
+  $('#forgotBtn')?.addEventListener('click', resetFlow);
+}
+
+async function unlock(pw) {
+  const vault = readVault();
+  if (!vault) throw new Error('No saved data found in this browser.');
+  const salt = unb64(vault.salt), iter = vault.iter || ITER;
+  const key = await deriveKey(pw, salt, iter);
+  let data;
+  try { data = await unseal(key, vault); } catch { throw new Error('Wrong password. Try again.'); }
+  session = { key, salt, iter };
+  db = normalizeDB(data);
+  enterApp();
+}
+async function createVault(pw, withSample) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  session = { key: await deriveKey(pw, salt, ITER), salt, iter: ITER };
+  const seqs = withSample ? [sampleSequence()] : [];
+  db = { version: 1, activeId: seqs[0]?.id || null, sequences: seqs };
+  await saveNow();
+  enterApp();
+}
+function enterApp() {
+  lockEl.hidden = true; lockEl.innerHTML = ''; appEl.hidden = false;
+  editMode = false; lastActive = Date.now();
+  if (!activeSeq()) db.activeId = db.sequences[0]?.id || null;
+  renderAll();
+  setStatus('saved');
+}
+async function lock() {
+  closeMenus(); closeDrawer();
+  if (dirty || saveTimer) await saveNow(); else await saveChain;
+  session = null; db = null; varValues = {}; editMode = false; dirty = false;
+  mainEl.innerHTML = ''; seqListEl.innerHTML = ''; $('#modalRoot').innerHTML = '';
+  showLock();
+}
+async function resetFlow() {
+  const ok = await modal({
+    title: 'Reset this browser?',
+    body: `<p>Your data is encrypted with your password, so a forgotten password can't be recovered. Resetting permanently deletes every sequence saved in this browser.</p><p>Type <b>DELETE</b> to confirm.</p><input class="input" id="rsConfirm" placeholder="DELETE" autocomplete="off" aria-label="Type DELETE to confirm"><div class="error" id="rsErr"></div>`,
+    actions: [
+      { label: 'Cancel', value: false },
+      { label: 'Delete all data', cls: 'danger-solid', primary: true, handler: root => {
+        if ($('#rsConfirm', root).value.trim() !== 'DELETE') { $('#rsErr', root).textContent = 'Type DELETE in capitals to confirm.'; return false; }
+        return true;
+      } },
+    ],
+  });
+  if (ok) { localStorage.removeItem(STORE_KEY); showLock(); toast('All data deleted from this browser'); }
+}
+
+/* ---------- Variables ({{first_name}}) ---------- */
+const VAR_RE = /\{\{\s*([^{}]+?)\s*\}\}/g;
+const varKey = n => n.trim().toLowerCase();
+const prettyVar = n => { const s = n.trim().replace(/[_\-.]+/g, ' ').replace(/\s+/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
+function collectVars(s) {
+  const m = new Map();
+  for (const st of s.steps) for (const a of st.actions) {
+    for (const f of (a.type === 'email' ? [a.subject, a.body] : [a.body])) {
+      for (const x of f.matchAll(VAR_RE)) { const k = varKey(x[1]); if (!m.has(k)) m.set(k, x[1].trim()); }
+    }
+  }
+  return m;
+}
+const fillVars = text => text.replace(VAR_RE, (all, n) => varValues[varKey(n)] || all);
+function renderVars(text) {
+  let out = '', last = 0;
+  for (const m of text.matchAll(VAR_RE)) {
+    out += esc(text.slice(last, m.index));
+    const v = varValues[varKey(m[1])];
+    out += v ? `<span class="var filled" title="${esc(m[0])}">${esc(v)}</span>` : `<span class="var empty">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(text.slice(last));
+}
+const GSM7 = /^[\n\r @£$¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!"#¤%&'()*+,\-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà^{}\\[~\]|€]*$/;
+function smsInfo(text) {
+  const len = [...text].length;
+  const gsm = GSM7.test(text);
+  const segs = len === 0 ? 0 : gsm ? (len <= 160 ? 1 : Math.ceil(len / 153)) : (len <= 70 ? 1 : Math.ceil(len / 67));
+  return `${plural(len, 'character')}, ${segs} SMS${gsm || !len ? '' : ' (contains emoji or special characters)'}`;
+}
+
+/* ---------- Rendering ---------- */
+function seqSummary(s) {
+  if (!s.steps.length) return 'No steps yet';
+  const days = Math.max(...s.steps.map(st => st.day));
+  const touches = s.steps.reduce((n, st) => n + st.actions.length, 0);
+  return `${plural(touches, 'touch', 'touches')} over ${plural(days, 'day')}`;
+}
+function renderAll() { renderSidebar(); renderMain(); }
+
+function renderSidebar() {
+  if (!db) return;
+  seqListEl.innerHTML = db.sequences.length
+    ? db.sequences.map(s => {
+        const on = s.id === db.activeId;
+        return `<button class="seq-item${on ? ' active' : ''}" data-act="select-seq" data-id="${esc(s.id)}"${on ? ' aria-current="true"' : ''}><span class="seq-name">${esc(s.name.trim() || 'Untitled sequence')}</span><span class="seq-meta">${seqSummary(s)}</span></button>`;
+      }).join('')
+    : '<p class="side-empty">No sequences yet.</p>';
+}
+
+function renderMain() {
+  if (!db) return;
+  const y = mainEl.scrollTop;
+  const s = activeSeq();
+  if (!s) {
+    mainEl.innerHTML = `<div class="main-inner"><div class="empty"><h2>Build your first sequence</h2><p>Lay out every call, text and email day by day, then copy each message with one click when it's time to send it.</p><button class="btn primary" data-act="new-seq">${ic('plus')}New sequence</button></div></div>`;
+    return;
+  }
+  const title = editMode
+    ? `<div class="seq-title"><input class="title-input" data-f="name" value="${esc(s.name)}" placeholder="Sequence name" aria-label="Sequence name"><textarea class="desc-input autosize" data-f="description" rows="1" placeholder="Add a description (optional)" aria-label="Description">\n${esc(s.description)}</textarea></div>`
+    : `<div class="seq-title"><h1>${esc(s.name.trim() || 'Untitled sequence')}</h1>${s.description.trim() ? `<p class="desc">${esc(s.description)}</p>` : ''}</div>`;
+  mainEl.innerHTML = `<div class="main-inner">
+    <div class="seq-header">${title}
+      <div class="seq-tools">
+        <button class="btn${editMode ? ' primary' : ''}" data-act="toggle-edit">${editMode ? ic('check') + 'Done' : ic('edit') + 'Edit'}</button>
+        <button class="icon-btn" data-act="dup-seq" title="Duplicate sequence" aria-label="Duplicate sequence">${ic('copy')}</button>
+        <button class="icon-btn danger" data-act="del-seq" title="Delete sequence" aria-label="Delete sequence">${ic('trash')}</button>
+      </div>
+    </div>
+    ${editMode
+      ? `<div class="edit-tip">${ic('info')}<span>Type <code>{{first_name}}</code> or any <code>{{variable}}</code> into a message. After you click Done, you'll get a box to fill it in before copying.</span></div>`
+      : varsHTML(s)}
+    <div id="timeline">${timelineHTML(s)}</div>
+  </div>`;
+  autosizeAll(mainEl);
+  mainEl.scrollTop = y;
+}
+
+function varsHTML(s) {
+  const vars = collectVars(s);
+  if (!vars.size) return '';
+  return `<div class="vars" id="vars">
+    <span class="vars-title">${ic('user')}Fill in</span>
+    <div class="vars-fields">${[...vars].map(([k, raw]) => `<label class="var-field"><span>${esc(prettyVar(raw))}</span><input data-var="${esc(k)}" value="${esc(varValues[k] || '')}" autocomplete="off" spellcheck="false"></label>`).join('')}</div>
+    <button class="btn small quiet" data-act="clear-vars">Clear</button>
+  </div>`;
+}
+
+function timelineHTML(s) {
+  if (!s.steps.length) {
+    return editMode ? addStepHTML(true)
+      : `<div class="no-steps"><p>This sequence has no steps yet.</p><button class="btn" data-act="toggle-edit">${ic('edit')}Add steps</button></div>`;
+  }
+  let out = '';
+  s.steps.forEach((st, i) => {
+    if (i) out += restHTML(s.steps[i - 1], st);
+    out += stepHTML(s, st, i);
+  });
+  if (editMode) out += addStepHTML(false);
+  return out;
+}
+const addStepHTML = first => `<div class="add-step-row"><div class="rail"></div><div class="add-step-cell"><button class="btn" data-act="add-step">${ic('plus')}${first ? 'Add first step' : 'Add step'}</button></div></div>`;
+
+function restHTML(prev, st) {
+  const g = st.day - prev.day;
+  if (g <= 1) return '';
+  const from = prev.day + 1, to = st.day - 1;
+  const range = from === to ? `${from}` : `${from}–${to}`;
+  return `<div class="rest"><div class="rail">${range}</div><div class="rest-note">No touches on day${from === to ? '' : 's'} ${range}</div></div>`;
+}
+
+function stepHTML(s, st, i) {
+  const prev = s.steps[i - 1];
+  const gap = prev ? st.day - prev.day : null;
+  const warn = gap !== null && gap < 0;
+  const rail = editMode
+    ? `<div class="rail${warn ? ' warn' : ''}"><label class="day-word" for="day-${st.id}">Day</label><input id="day-${st.id}" class="day-input" type="number" min="1" max="999" inputmode="numeric" data-sf="day" data-sid="${st.id}" value="${st.day}"></div>`
+    : `<div class="rail${warn ? ' warn' : ''}"><span class="day-word">Day</span><span class="day-num">${st.day}</span>${gap === 0 ? '<span class="day-same">same day</span>' : ''}</div>`;
+  const warnNote = warn && !editMode ? `<span class="step-warn">${ic('alert')}Scheduled before step ${i}</span>` : '';
+  const head = editMode
+    ? `<div class="step-head"><h2 class="step-title">Step ${i + 1}</h2>
+        <input class="step-label-input" data-sf="label" data-sid="${st.id}" value="${esc(st.label)}" placeholder="Step name (optional)" aria-label="Step ${i + 1} name">
+        <div class="row-tools">
+          <button class="icon-btn" data-act="step-up" data-sid="${st.id}" title="Move step up" aria-label="Move step up"${i === 0 ? ' disabled' : ''}>${ic('up')}</button>
+          <button class="icon-btn" data-act="step-down" data-sid="${st.id}" title="Move step down" aria-label="Move step down"${i === s.steps.length - 1 ? ' disabled' : ''}>${ic('down')}</button>
+          <button class="icon-btn danger" data-act="step-del" data-sid="${st.id}" title="Delete step" aria-label="Delete step">${ic('trash')}</button>
+        </div></div>`
+    : `<div class="step-head"><h2 class="step-title">Step ${i + 1}</h2>${st.label.trim() ? `<span class="step-label">${esc(st.label)}</span>` : ''}${warnNote}</div>`;
+  const touches = st.actions.map((a, j) => (editMode ? touchEditHTML(s, a, i, j) : touchViewHTML(a, i, j))).join('');
+  const empty = st.actions.length ? '' : '<div class="step-empty">No touches in this step yet.</div>';
+  const adder = editMode
+    ? `<div class="adder"><span class="adder-label">Add</span>${Object.entries(TYPES).map(([t, c]) => `<button class="chip" data-type="${t}" data-act="add-action" data-sid="${st.id}">${ic(c.icon)}${c.label}</button>`).join('')}</div>`
+    : '';
+  return `<section class="step" id="step-${st.id}">${rail}<div class="step-content">${head}<div class="sheet">${touches}${empty}${adder}</div></div></section>`;
+}
+
+function touchViewHTML(a, i, j) {
+  const t = TYPES[a.type];
+  let body = '';
+  if (a.type === 'email') body = fieldView(a, 'subject', 'Subject') + fieldView(a, 'body', 'Body');
+  else if (a.body.trim()) body = fieldView(a, 'body', null);
+  return `<article class="touch" data-type="${a.type}">
+    <div class="touch-head"><span class="num">${i + 1}.${j + 1}</span><span class="channel">${ic(t.icon)}${t.label}</span>${a.label.trim() ? `<span class="touch-label">${esc(a.label)}</span>` : ''}</div>
+    ${body ? `<div class="touch-body">${body}</div>` : ''}
+  </article>`;
+}
+function fieldView(a, field, label) {
+  const raw = a[field] || '';
+  const lab = label ? `<div class="field-label">${label}</div>` : '';
+  if (!raw.trim()) return `<div class="field">${lab}<div class="field-row"><div class="content blank">Empty</div></div></div>`;
+  const what = (label || TYPES[a.type].label).toLowerCase();
+  const meta = a.type === 'text' ? `<div class="meta-line">${smsInfo(fillVars(raw))}</div>` : '';
+  return `<div class="field">${lab}<div class="field-row"><div class="content${field === 'subject' ? ' subject' : ''}">${renderVars(raw)}</div><button class="copy" data-act="copy" data-aid="${a.id}" data-field="${field}" aria-label="Copy ${what}">${ic('copy')}<span>Copy</span></button></div>${meta}</div>`;
+}
+
+function touchEditHTML(s, a, i, j) {
+  const t = TYPES[a.type];
+  const first = i === 0 && j === 0;
+  const last = i === s.steps.length - 1 && j === s.steps[i].actions.length - 1;
+  return `<article class="touch editing" data-type="${a.type}" id="act-${a.id}">
+    <div class="touch-head">
+      <span class="num">${i + 1}.${j + 1}</span>
+      <label class="type-pick">${ic(t.icon)}<select data-af="type" data-aid="${a.id}" aria-label="Touch type">${Object.entries(TYPES).map(([k, c]) => `<option value="${k}"${k === a.type ? ' selected' : ''}>${c.label}</option>`).join('')}</select>${ic('down')}</label>
+      <input class="label-input" data-af="label" data-aid="${a.id}" value="${esc(a.label)}" placeholder="Add a label, e.g. Intro call" aria-label="Label">
+      <div class="row-tools">
+        <button class="icon-btn" data-act="act-up" data-aid="${a.id}" title="Move up" aria-label="Move up"${first ? ' disabled' : ''}>${ic('up')}</button>
+        <button class="icon-btn" data-act="act-down" data-aid="${a.id}" title="Move down" aria-label="Move down"${last ? ' disabled' : ''}>${ic('down')}</button>
+        <button class="icon-btn danger" data-act="act-del" data-aid="${a.id}" title="Delete" aria-label="Delete touch">${ic('trash')}</button>
+      </div>
+    </div>
+    <div class="touch-body">
+      ${a.type === 'email' ? `<input class="field-input" data-af="subject" data-aid="${a.id}" value="${esc(a.subject)}" placeholder="Subject" aria-label="Subject">` : ''}
+      <textarea class="field-input autosize" data-af="body" data-aid="${a.id}" rows="2" placeholder="${esc(t.ph)}" aria-label="${t.label} content">\n${esc(a.body)}</textarea>
+      ${a.type === 'text' ? `<div class="meta-line" data-sms="${a.id}">${smsInfo(a.body)}</div>` : ''}
+    </div>
+  </article>`;
+}
+
+/* Update rest rows + warnings in place while a day number is being typed (keeps focus). */
+function refreshCadence(s) {
+  $$('.rest', mainEl).forEach(el => el.remove());
+  s.steps.forEach((st, i) => {
+    const sec = $(`#step-${st.id}`); if (!sec) return;
+    const prev = s.steps[i - 1];
+    if (prev) { const html = restHTML(prev, st); if (html) sec.insertAdjacentHTML('beforebegin', html); }
+    $('.rail', sec)?.classList.toggle('warn', !!(prev && st.day < prev.day));
+  });
+}
+
+function autosize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
+function autosizeAll(root) { $$('textarea.autosize', root).forEach(autosize); }
+
+/* ---------- UI bits ---------- */
+let toastTimer;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2800); }
+function closeMenus() { $('#moreMenu').hidden = true; }
+function toggleDrawer(force) { const open = force ?? !sidebarEl.classList.contains('open'); sidebarEl.classList.toggle('open', open); scrimEl.hidden = !open; }
+const closeDrawer = () => toggleDrawer(false);
+
+function modal({ title, body = '', actions }) {
+  return new Promise(resolve => {
+    const root = $('#modalRoot');
+    const prevFocus = document.activeElement;
+    root.innerHTML = `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle">${esc(title)}</h2><div class="modal-body">${body}</div><div class="modal-actions">${actions.map((a, i) => `<button type="button" class="btn ${a.cls || ''}" data-mi="${i}">${esc(a.label)}</button>`).join('')}</div></div></div>`;
+    let done = false;
+    const close = v => { if (done) return; done = true; root.innerHTML = ''; document.removeEventListener('keydown', onKey, true); prevFocus?.focus?.(); resolve(v); };
+    const run = async i => {
+      const a = actions[i];
+      if (!a.handler) return close(a.value);
+      const btns = $$('[data-mi]', root); btns.forEach(b => { b.disabled = true; });
+      let r; try { r = await a.handler(root); } catch (err) { console.error(err); r = false; }
+      if (r === false) { btns.forEach(b => { b.disabled = false; }); return; }
+      close(r === undefined ? a.value : r);
+    };
+    $$('[data-mi]', root).forEach(b => b.addEventListener('click', () => run(+b.dataset.mi)));
+    const onKey = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); close(null); }
+      else if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const p = actions.findIndex(a => a.primary); if (p > -1) run(p); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    $('.modal-backdrop', root).addEventListener('mousedown', e => { if (e.target === e.currentTarget) close(null); });
+    ($('input', root) || $('.btn.primary, .btn.danger-solid', root))?.focus();
+  });
+}
+const confirmModal = (title, msg, okLabel = 'Delete') => modal({
+  title, body: `<p>${esc(msg)}</p>`,
+  actions: [{ label: 'Cancel', value: false }, { label: okLabel, value: true, cls: 'danger-solid', primary: true }],
+});
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    ta.remove(); return ok;
+  }
+}
+
+/* ---------- Actions ---------- */
+function newSequence() {
+  const seq = { id: uid(), name: 'New sequence', description: '', steps: [{ id: uid(), day: 1, label: '', actions: ['call', 'text', 'email'].map(t => newAction(t)) }] };
+  db.sequences.push(seq); db.activeId = seq.id; editMode = true;
+  markDirty(); closeDrawer(); renderAll(); mainEl.scrollTop = 0;
+  const t = $('.title-input'); if (t) { t.focus(); t.select(); }
+}
+function moveAction(aid, dir) {
+  const r = findAction(aid); if (!r) return;
+  const { s, i, j, a } = r, arr = s.steps[i].actions;
+  if (dir < 0) {
+    if (j > 0) [arr[j - 1], arr[j]] = [arr[j], arr[j - 1]];
+    else if (i > 0) { arr.splice(j, 1); s.steps[i - 1].actions.push(a); }
+  } else {
+    if (j < arr.length - 1) [arr[j + 1], arr[j]] = [arr[j], arr[j + 1]];
+    else if (i < s.steps.length - 1) { arr.splice(j, 1); s.steps[i + 1].actions.unshift(a); }
+  }
+  markDirty(); renderMain(); renderSidebar();
+  const card = $(`#act-${aid}`);
+  card?.scrollIntoView({ block: 'nearest' });
+  const again = $(`[data-act="${dir < 0 ? 'act-up' : 'act-down'}"]`, card);
+  (again && !again.disabled ? again : $('select', card))?.focus();
+}
+function exportBackup() {
+  const data = { app: 'followup-sequences', version: 1, exportedAt: new Date().toISOString(), sequences: db.sequences };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = `sequences-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast('Backup downloaded. The file is not encrypted, so keep it somewhere safe.');
+}
+async function importBackup(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { return toast("That file isn't a valid backup (couldn't read the JSON)."); }
+  const list = Array.isArray(data) ? data : data?.sequences;
+  if (!Array.isArray(list) || !list.length) return toast('No sequences found in that file.');
+  const choice = await modal({
+    title: 'Import backup',
+    body: `<p>Found ${plural(list.length, 'sequence')} in <b>${esc(file.name)}</b>. Add them next to your current sequences, or replace everything?</p>`,
+    actions: [{ label: 'Cancel', value: null }, { label: 'Replace all', value: 'replace', cls: 'danger' }, { label: 'Add to mine', value: 'add', cls: 'primary', primary: true }],
+  });
+  if (!choice || !db) return;
+  const imported = list.map(cloneSeq);
+  if (choice === 'replace') {
+    if (db.sequences.length && !await confirmModal('Replace everything?', `This deletes your ${plural(db.sequences.length, 'current sequence')} and replaces them with the ${imported.length} from the backup.`, 'Replace all')) return;
+    db.sequences = imported;
+  } else db.sequences.push(...imported);
+  db.activeId = imported[0].id; editMode = false;
+  markDirty(); renderAll();
+  toast(`Imported ${plural(imported.length, 'sequence')}`);
+}
+function changePassword() {
+  modal({
+    title: 'Change password',
+    body: `<input class="input" type="password" id="cpOld" placeholder="Current password" autocomplete="current-password" aria-label="Current password">
+      <input class="input" type="password" id="cpNew" placeholder="New password (at least 6 characters)" autocomplete="new-password" aria-label="New password">
+      <input class="input" type="password" id="cpNew2" placeholder="Confirm new password" autocomplete="new-password" aria-label="Confirm new password">
+      <div class="error" id="cpErr"></div>`,
+    actions: [
+      { label: 'Cancel', value: null },
+      { label: 'Change password', cls: 'primary', primary: true, handler: async root => {
+        const err = $('#cpErr', root), say = (m, info) => { err.textContent = m; err.classList.toggle('info', !!info); };
+        const oldPw = $('#cpOld', root).value, n1 = $('#cpNew', root).value, n2 = $('#cpNew2', root).value;
+        if (n1.length < 6) { say('The new password needs at least 6 characters.'); return false; }
+        if (n1 !== n2) { say("The new passwords don't match."); return false; }
+        say('Checking…', true);
+        const vault = readVault();
+        try { await unseal(await deriveKey(oldPw, unb64(vault.salt), vault.iter || ITER), vault); }
+        catch { say('Your current password is wrong.'); return false; }
+        say('Re-encrypting…', true);
+        await saveNow();
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        session = { key: await deriveKey(n1, salt, ITER), salt, iter: ITER };
+        await saveNow();
+        toast('Password changed');
+        return true;
+      } },
+    ],
+  });
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', async e => {
+  if (!e.target.closest('.dropdown')) closeMenus();
+  const btn = e.target.closest('[data-act]');
+  if (!btn || !db) return;
+  const act = btn.dataset.act;
+  const s = activeSeq();
+
+  switch (act) {
+    case 'toggle-menu': $('#moreMenu').hidden = !$('#moreMenu').hidden; break;
+    case 'export': closeMenus(); exportBackup(); break;
+    case 'import': closeMenus(); $('#importInput').click(); break;
+    case 'changepw': closeMenus(); changePassword(); break;
+    case 'lock': lock(); break;
+    case 'drawer': toggleDrawer(); break;
+    case 'new-seq': newSequence(); break;
+
+    case 'select-seq':
+      if (db.activeId !== btn.dataset.id) { db.activeId = btn.dataset.id; editMode = false; markDirty(); renderAll(); mainEl.scrollTop = 0; }
+      closeDrawer(); break;
+
+    case 'toggle-edit':
+      editMode = !editMode; renderMain(); renderSidebar(); break;
+
+    case 'dup-seq': {
+      if (!s) break;
+      const c = cloneSeq(s); c.name = `${s.name} (copy)`;
+      db.sequences.splice(db.sequences.indexOf(s) + 1, 0, c);
+      db.activeId = c.id; markDirty(); renderAll(); mainEl.scrollTop = 0;
+      toast('Sequence duplicated'); break;
+    }
+    case 'del-seq': {
+      if (!s) break;
+      if (!await confirmModal('Delete this sequence?', `"${s.name}" and all of its steps will be deleted permanently.`)) break;
+      const idx = db.sequences.indexOf(s);
+      db.sequences.splice(idx, 1);
+      db.activeId = (db.sequences[idx] || db.sequences[idx - 1])?.id || null;
+      editMode = false; markDirty(); renderAll(); toast('Sequence deleted'); break;
+    }
+    case 'add-step': {
+      if (!s) break;
+      const last = s.steps[s.steps.length - 1];
+      const st = { id: uid(), day: Math.min(999, last ? last.day + 1 : 1), label: '', actions: [] };
+      s.steps.push(st); markDirty(); renderMain(); renderSidebar();
+      const sec = $(`#step-${st.id}`); sec?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('.step-label-input', sec)?.focus({ preventScroll: true });
+      break;
+    }
+    case 'step-up': case 'step-down': {
+      const r = findStep(btn.dataset.sid); if (!r) break;
+      const k = r.i + (act === 'step-up' ? -1 : 1);
+      if (k < 0 || k >= r.s.steps.length) break;
+      [r.s.steps[r.i], r.s.steps[k]] = [r.s.steps[k], r.s.steps[r.i]];
+      markDirty(); renderMain(); renderSidebar();
+      $(`#step-${r.st.id}`)?.scrollIntoView({ block: 'nearest' });
+      break;
+    }
+    case 'step-del': {
+      const r = findStep(btn.dataset.sid); if (!r) break;
+      if (r.st.actions.length && !await confirmModal(`Delete step ${r.i + 1}?`, `This removes the step and its ${plural(r.st.actions.length, 'touch', 'touches')}.`)) break;
+      r.s.steps.splice(r.i, 1); markDirty(); renderMain(); renderSidebar(); break;
+    }
+    case 'add-action': {
+      const r = findStep(btn.dataset.sid); if (!r) break;
+      const a = newAction(btn.dataset.type); r.st.actions.push(a);
+      markDirty(); renderMain(); renderSidebar();
+      $(`#act-${a.id} .field-input`)?.focus();
+      break;
+    }
+    case 'act-up': moveAction(btn.dataset.aid, -1); break;
+    case 'act-down': moveAction(btn.dataset.aid, 1); break;
+    case 'act-del': {
+      const r = findAction(btn.dataset.aid); if (!r) break;
+      if ((r.a.body.trim() || r.a.subject.trim()) && !await confirmModal('Delete this touch?', `${TYPES[r.a.type].label} ${r.i + 1}.${r.j + 1} and its message will be deleted.`)) break;
+      r.step.actions.splice(r.j, 1); markDirty(); renderMain(); renderSidebar(); break;
+    }
+    case 'copy': {
+      const r = findAction(btn.dataset.aid); if (!r) break;
+      const text = fillVars(r.a[btn.dataset.field] || '');
+      if (!await copyText(text)) { toast("Couldn't copy. Select the text and copy it manually."); break; }
+      btn.classList.add('copied'); btn.innerHTML = `${ic('check')}<span>Copied</span>`;
+      setTimeout(() => { if (btn.isConnected) { btn.classList.remove('copied'); btn.innerHTML = `${ic('copy')}<span>Copy</span>`; } }, 1500);
+      const missing = [...new Set([...text.matchAll(VAR_RE)].map(m => m[0]))];
+      if (missing.length) toast(`Copied, but ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} not filled in`);
+      break;
+    }
+    case 'clear-vars': varValues = {}; renderMain(); break;
+  }
+});
+
+mainEl.addEventListener('input', e => {
+  const el = e.target;
+  if (el.matches('textarea.autosize')) autosize(el);
+  if (el.dataset.var !== undefined) {
+    varValues[el.dataset.var] = el.value;
+    const tl = $('#timeline'), s = activeSeq();
+    if (tl && s) tl.innerHTML = timelineHTML(s);
+    return;
+  }
+  const s = activeSeq(); if (!s) return;
+  if (el.dataset.f) {
+    s[el.dataset.f] = el.value; markDirty();
+    if (el.dataset.f === 'name') renderSidebar();
+  } else if (el.dataset.sf) {
+    const r = findStep(el.dataset.sid); if (!r) return;
+    if (el.dataset.sf === 'day') {
+      const v = parseInt(el.value, 10);
+      if (!(v >= 1 && v <= 999)) return;
+      r.st.day = v; refreshCadence(s); renderSidebar();
+    } else r.st[el.dataset.sf] = el.value;
+    markDirty();
+  } else if (el.dataset.af && el.dataset.af !== 'type') {
+    const r = findAction(el.dataset.aid); if (!r) return;
+    r.a[el.dataset.af] = el.value; markDirty();
+    if (el.dataset.af === 'body' && r.a.type === 'text') { const m = $(`[data-sms="${r.a.id}"]`); if (m) m.textContent = smsInfo(el.value); }
+  }
+});
+mainEl.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.af === 'type') {
+    const r = findAction(el.dataset.aid); if (!r) return;
+    r.a.type = TYPES[el.value] ? el.value : 'note';
+    markDirty(); renderMain();
+    $(`#act-${r.a.id} select`)?.focus();
+  } else if (el.dataset.sf === 'day') {
+    const r = findStep(el.dataset.sid); if (r) el.value = r.st.day;   // snap back if left invalid
+  }
+});
+
+$('#importInput').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f && db) importBackup(f); });
+scrimEl.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeMenus(); closeDrawer(); }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (session) saveNow(); }
+});
+let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => autosizeAll(mainEl), 150); });
+
+// Save before leaving / hiding the tab
+window.addEventListener('beforeunload', e => { if (dirty || saveTimer) { saveNow(); e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && (dirty || saveTimer)) saveNow(); });
+
+// Auto-lock when idle
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true }));
+setInterval(() => { if (session && Date.now() - lastActive > IDLE_MS) lock(); }, 20000);
+
+// Keep two open tabs in step
+window.addEventListener('storage', async e => {
+  if (e.key !== STORE_KEY || !session) return;
+  if (!e.newValue) { dirty = false; clearTimeout(saveTimer); saveTimer = null; return lock(); }
+  try {
+    const v = JSON.parse(e.newValue);
+    if (v.salt !== b64(session.salt)) { dirty = false; clearTimeout(saveTimer); saveTimer = null; return lock(); }
+    const keep = db.activeId;
+    db = normalizeDB(await unseal(session.key, v));
+    if (db.sequences.some(s => s.id === keep)) db.activeId = keep;
+    renderAll();
+  } catch (err) { console.error(err); }
+});
+
+/* ---------- Boot ---------- */
+$$('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', ic(el.dataset.icon)));
+showLock();
+})();
+</script>
+</body>
+</html>
