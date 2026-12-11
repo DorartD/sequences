@@ -260,11 +260,13 @@ textarea.field-input{resize:vertical;min-height:64px;overflow:hidden}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;max-width:calc(100% - 32px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:9px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 
 /* Mobile */
-.only-mobile{display:none!important}
 .scrim{display:none}
+@media (min-width:821px){
+  .layout.nav-closed{grid-template-columns:minmax(0,1fr)}
+  .layout.nav-closed .sidebar{display:none}
+}
 @media (max-width:820px){
   :root{--rail:52px}
-  .only-mobile{display:inline-grid!important}
   .topbar{padding:0 10px}
   .layout{grid-template-columns:minmax(0,1fr)}
   .sidebar{position:fixed;z-index:30;top:56px;bottom:0;left:0;width:min(300px,86vw);transform:translateX(-102%);transition:transform .2s ease}
@@ -306,7 +308,7 @@ textarea.field-input{resize:vertical;min-height:64px;overflow:hidden}
 
 <div id="app" class="app" hidden>
   <header class="topbar">
-    <button class="icon-btn only-mobile" data-act="drawer" data-icon="menu" aria-label="Show sequences"></button>
+    <button class="icon-btn" data-act="drawer" data-icon="menu" title="Show or hide sequences" aria-label="Show or hide sequences"></button>
     <div class="brand"><span class="brand-mark" data-icon="lines"></span><span>Sequences</span></div>
     <div class="spacer"></div>
     <span id="saveStatus" class="save-status"></span>
@@ -886,6 +888,16 @@ function closeMenus() { $('#moreMenu').hidden = true; }
 function toggleDrawer(force) { const open = force ?? !sidebarEl.classList.contains('open'); sidebarEl.classList.toggle('open', open); scrimEl.hidden = !open; }
 const closeDrawer = () => toggleDrawer(false);
 
+// The sidebar is a slide-over drawer on phones and a collapsible column on wider screens.
+const NAV_KEY = 'followup-sequences/nav-closed';
+const narrow = matchMedia('(max-width: 820px)');
+function toggleNav() {
+  if (narrow.matches) return toggleDrawer();
+  const closed = $('.layout').classList.toggle('nav-closed');
+  localStorage.setItem(NAV_KEY, closed ? '1' : '');
+  autosizeAll(mainEl);   // text boxes change width, so re-measure their height
+}
+
 function modal({ title, body = '', actions }) {
   return new Promise(resolve => {
     const root = $('#modalRoot');
@@ -1026,7 +1038,7 @@ document.addEventListener('click', async e => {
     case 'changepw': closeMenus(); changePassword(); break;
     case 'lock': lock(); break;
     case 'theme': theme.set(btn.dataset.themeChoice); break;
-    case 'drawer': toggleDrawer(); break;
+    case 'drawer': toggleNav(); break;
     case 'new-seq': newSequence(); break;
 
     case 'select-seq':
@@ -1182,6 +1194,7 @@ window.addEventListener('storage', async e => {
 
 /* ---------- Boot ---------- */
 $$('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', ic(el.dataset.icon)));
+$('.layout').classList.toggle('nav-closed', !!localStorage.getItem(NAV_KEY));
 theme.apply();   // marks the selected option in the menu
 restoreSession().then(ok => (ok ? enterApp() : showLock()));
 })();
